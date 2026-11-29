@@ -11,18 +11,40 @@
 <div class="row">
     <div class="col">
         <h1>Група {{ group.title }}</h1>
-        <p>{{ sort }}</p>
 {% if cadets %}
         <table class="table table-striped">
             <thead>
                 <tr>
                     <th scope="col">
-                        <a class="text-decoration-none" href="{% url 'group' group.id %}?sort=rank">
-                        Військове звання
+                        <a class="text-decoration-none" href="{% url 'group' group.id %}?sort={{ order }}rank">
+                            Військове звання
                         </a>
+                    {% if sort == 'rank' %}
+                    &darr;
+                    {% elif sort == '-rank' %}
+                    &uarr;
+                    {% endif %}
                     </th>
-                    <th scope="col">Прізвище, ім'я</th>
-                    <th scope="col">Дата народження</th>
+                    <th scope="col">
+                        <a class="text-decoration-none" href="{% url 'group' group.id %}?sort={{ order }}lastname">
+                            Прізвище, ім'я
+                        </a>
+                    {% if sort == 'lastname' %}
+                    &darr;
+                    {% elif sort == '-lastname' %}
+                    &uarr;
+                    {% endif %}
+                    </th>
+                    <th scope="col">
+                        <a class="text-decoration-none" href="{% url 'group' group.id %}?sort={{ order }}birthdate">
+                            Дата народження
+                        </a>
+                        {% if sort == 'birthdate' %}
+                        &darr;
+                        {% elif sort == '-birthdate' %}
+                        &uarr;
+                        {% endif %}
+                    </th>
                 </tr>
             </thead>
             <tbody>

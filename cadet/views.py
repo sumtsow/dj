@@ -14,17 +14,17 @@ def index(request):
 
 def group(request, group_id):
 
-    sort = 'firstname'
-    if request.GET.get('sort') <> 'NONE':
-        sort = request.GET.get('sort')
-    order = ''
+    sort = request.GET.get('sort')
+    if sort is None:
+        sort = 'lastname'
+    cadets = Cadet.objects.prefetch_related('rank').filter(group_id=group_id).order_by(sort, 'lastname', 'firstname')
     if sort[0] == '-':
-        order = '-'
-    cadets = Cadet.objects.prefetch_related('rank').filter(group_id=group_id).order_by(order + sort)
-    if order == '-':
+        sort = sort[1:]
         order = ''
-    else order = '-'
-    return render( request, 'groups/group.html', {'group': get_object_or_404(Group, pk=group_id), 'cadets': cadets, 'sort': order + sort })
+    else:
+        sort = '-' + sort
+        order = '-'
+    return render( request, 'groups/group.html', {'group': get_object_or_404(Group, pk=group_id), 'cadets': cadets, 'sort': sort, 'order': order })
 
 def cadets(request):
     return render( request, 'cadets/index.html', { 'cadets': Cadet.objects.prefetch_related('group', 'rank').all(), 'groups': Group.objects.all(), 'cadet_js': getJSObjectsFromQSet( Cadet.objects.all(), Cadet ) })
