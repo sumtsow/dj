@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404, render
 from django.http import JsonResponse
+from django.core.paginator import Paginator
 from django.core.serializers import serialize
 from cadet.functions import getJSObjectsFromQSet
 
@@ -10,7 +11,17 @@ from .models import Group, Cadet, Subject, Lesson, Mark, Rank
 # from pprint import pprint
 
 def index(request):
-    return render( request, 'groups/index.html', { 'groups': Group.objects.all(), 'subjects': Subject.objects.all() })
+    gPageNum = request.GET.get('g')
+    if gPageNum is None:
+        gPageNum = 1
+    sPageNum = request.GET.get('s')
+    if sPageNum is None:
+        sPageNum = 1
+    grpPaginator = Paginator(Group.objects.all(), 2)
+    grpPage = grpPaginator.page(gPageNum)
+    subPaginator = Paginator(Subject.objects.all(), 5)
+    subPage = subPaginator.page(sPageNum)
+    return render( request, 'groups/index.html', { 'groups': grpPage, 'subjects': subPage })
 
 def group(request, group_id):
 
