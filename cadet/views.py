@@ -17,9 +17,9 @@ def index(request):
     sPageNum = request.GET.get('s')
     if sPageNum is None:
         sPageNum = 1
-    grpPaginator = Paginator(Group.objects.all(), 2)
+    grpPaginator = Paginator(Group.objects.all().order_by('title'), 10)
     grpPage = grpPaginator.page(gPageNum)
-    subPaginator = Paginator(Subject.objects.all(), 5)
+    subPaginator = Paginator(Subject.objects.all().order_by('term', 'title'), 10)
     subPage = subPaginator.page(sPageNum)
     return render( request, 'groups/index.html', { 'groups': grpPage, 'subjects': subPage })
 
