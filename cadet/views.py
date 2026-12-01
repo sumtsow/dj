@@ -58,7 +58,7 @@ def subject(request, subject_id):
     return render( request, 'subjects/subject.html', { 'subject': Subject.objects.get(pk=subject_id), "lessons": Lesson.objects.filter(subject_id=subject_id) })
 
 def subject_group(request, group_id, subject_id):
-    cadets = Cadet.objects.prefetch_related('rank').filter(group_id=group_id)
+    cadets = Cadet.objects.prefetch_related('rank').filter(group_id=group_id).order_by('lastname', 'firstname')
     lessons = Lesson.objects.filter(subject_id=subject_id)
     marks = Mark.objects.filter(lesson_id__in=lessons, cadet_id__in=cadets)
     return render( request, 'subjects/subject_group.html', { 'subject': Subject.objects.get(pk=subject_id), 'cadets': cadets, 'lessons': lessons, 'marks': marks })
