@@ -4,6 +4,9 @@ from django.db import models
 class Group(models.Model):
     title = models.CharField(max_length=16)
 
+    class Meta:
+        db_table = 'group'
+
     def __str__(self):
         return self.title
 
@@ -14,6 +17,10 @@ class Rank(models.Model):
         return self.title
 
 class Subject(models.Model):
+
+    class Meta:
+        db_table = 'subject'
+
     title = models.CharField(max_length=128)
     hours = models.IntegerField()
     term = models.IntegerField(null=True)
@@ -23,6 +30,10 @@ class Subject(models.Model):
         return self.title
 
 class Lesson(models.Model):
+
+    class Meta:
+        db_table = 'lesson'
+
     theme = models.CharField(max_length=128)
     hours = models.IntegerField(default=0)
     number = models.IntegerField(default=0)
@@ -46,6 +57,10 @@ class Lesson(models.Model):
         return self.theme
 
 class Cadet(models.Model):
+
+    class Meta:
+        db_table = 'cadet'
+
     lastname = models.CharField(max_length=128)
     firstname = models.CharField(max_length=128)
     birthdate = models.DateField(default=datetime.date.today())
@@ -56,6 +71,10 @@ class Cadet(models.Model):
         return self.rank.title + " " + self.lastname + " " + self.firstname
 
 class Mark(models.Model):
+
+    class Meta:
+        db_table = 'mark'
+
     value = models.IntegerField()
     lesson = models.ForeignKey(Lesson, on_delete=models.SET_NULL, null=True)
     cadet = models.ForeignKey(Cadet, on_delete=models.SET_NULL, null=True)
