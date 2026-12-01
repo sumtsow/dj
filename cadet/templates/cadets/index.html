@@ -10,19 +10,54 @@
 <div class="row">
     <div class="col">
        <h1>Курсанти</h1>
-       <p class="d-none">{{ cadet_js }}</p>
-{% if cadets %}
+{% if cadets.object_list %}
         <table class="table table-striped">
             <thead>
                 <tr>
-                    <th scope="col">Військове звання</th>
-                    <th scope="col">Прізвище, ім'я</th>
-                    <th scope="col">Дата народження</th>
-                    <th scope="col">Група</th>
+                    <th scope="col">
+                        <a class="text-decoration-none" href="{% url 'cadets' %}?page={{ cadets.number }}&sort={{ order }}rank">
+                            Військове звання
+                        </a>
+                    {% if sort == '-rank' %}
+                    &darr;
+                    {% elif sort == 'rank' %}
+                    &uarr;
+                    {% endif %}
+                    </th>
+                    <th scope="col">
+                        <a class="text-decoration-none" href="{% url 'cadets' %}?page={{ cadets.number }}&sort={{ order }}lastname">
+                        Прізвище, ім'я
+                        </a>
+                    {% if sort == '-lastname' %}
+                    &darr;
+                    {% elif sort == 'lastname' %}
+                    &uarr;
+                    {% endif %}
+                    </th>
+                    <th scope="col">
+                        <a class="text-decoration-none" href="{% url 'cadets' %}?page={{ cadets.number }}&sort={{ order }}birthdate">
+                        Дата народження
+                        </a>
+                    {% if sort == '-birthdate' %}
+                    &darr;
+                    {% elif sort == 'birthdate' %}
+                    &uarr;
+                    {% endif %}
+                    </th>
+                    <th scope="col">
+                        <a class="text-decoration-none" href="{% url 'cadets' %}?page={{ cadets.number }}&sort={{ order }}group_id">
+                        Група
+                        </a>
+                    {% if sort == '-group_id' %}
+                    &darr;
+                    {% elif sort == 'group_id' %}
+                    &uarr;
+                    {% endif %}
+                    </th>
                 </tr>
             </thead>
             <tbody>
-{% for cadet in cadets %}
+{% for cadet in cadets.object_list %}
                 <tr>
                     <td>{{ cadet.rank.title }}</td>
                     <td>{{ cadet.lastname }} {{ cadet.firstname }}</td>
@@ -32,6 +67,50 @@
 {% endfor %}    
             </tbody>
         </table>
+    {% if cadets.paginator.num_pages > 1 %}
+            <nav>
+                <ul class="pagination">
+                    {% if cadets.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ cadets.previous_page_number }}&sort={{ sort }}" aria-label="Попередня">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" aria-label="Попередня">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {{ cadets.page_range }}
+                    {% for page in cadets.paginator.page_range %}
+                    <li class="page-item{% if cadets.number == page %} active{% endif %}">
+                        <a class="page-link" href="?page={{ page }}&sort={{ sort }}">
+                            {{ page }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                    {% if cadets.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ cadets.next_page_number }}&sort={{ sort }}" aria-label="Наступна">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <a class="page-link" href="#" aria-label="Наступна">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <span class="step-links">
+<span class="current">
+                    Сторінка {{ cadets.number }} з {{ cadets.paginator.num_pages }}
+                </span>
+            </nav>
+    {% endif %}
 {% else %}
     <h3>Курсанти відсутні</h3>
 {% endif %}

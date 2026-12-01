@@ -17,14 +17,11 @@ def index(request):
     sPageNum = request.GET.get('s')
     if sPageNum is None:
         sPageNum = 1
-    grpPaginator = Paginator(Group.objects.all().order_by('title'), 10)
-    grpPage = grpPaginator.page(gPageNum)
-    subPaginator = Paginator(Subject.objects.all().order_by('term', 'title'), 10)
-    subPage = subPaginator.page(sPageNum)
+    grpPage = Paginator(Group.objects.all().order_by('title'), 10).page(gPageNum)
+    subPage = Paginator(Subject.objects.all().order_by('term', 'title'), 10).page(sPageNum)
     return render( request, 'groups/index.html', { 'groups': grpPage, 'subjects': subPage })
 
 def group(request, group_id):
-
     sort = request.GET.get('sort')
     if sort is None:
         sort = 'lastname'
@@ -38,7 +35,18 @@ def group(request, group_id):
     return render( request, 'groups/group.html', {'group': get_object_or_404(Group, pk=group_id), 'cadets': cadets, 'sort': sort, 'order': order })
 
 def cadets(request):
-    return render( request, 'cadets/index.html', { 'cadets': Cadet.objects.prefetch_related('group', 'rank').all(), 'groups': Group.objects.all(), 'cadet_js': getJSObjectsFromQSet( Cadet.objects.all(), Cadet ) })
+    pageNum = request.GET.get('page')
+    if pageNum is None:
+        pageNum = 1
+    sort = request.GET.get('sort')
+    if sort is None:
+        sort = 'lastname'
+    cadetPage = Paginator(Cadet.objects.prefetch_related('group', 'rank').all().order_by(sort, 'lastname', 'firstname'), 10).page(pageNum)
+    if sort[0] == '-':
+        order = ''
+    else:
+        order = '-'
+    return render( request, 'cadets/index.html', { 'cadets': cadetPage, 'groups': Group.objects.all(), 'sort': sort, 'order': order })
 
 def cadet(request, cadet_id):
     return render( request, 'cadets/cadet.html', { 'cadet': get_object_or_404(Cadet, pk=cadet_id) })
