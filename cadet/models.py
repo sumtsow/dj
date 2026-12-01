@@ -11,6 +11,10 @@ class Group(models.Model):
         return self.title
 
 class Rank(models.Model):
+
+    class Meta:
+        db_table = 'rank'
+
     title = models.CharField(max_length=64)
 
     def __str__(self):
