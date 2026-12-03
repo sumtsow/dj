@@ -68,48 +68,7 @@
             </tbody>
         </table>
     {% if cadets.paginator.num_pages > 1 %}
-            <nav>
-                <ul class="pagination">
-                    {% if cadets.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ cadets.previous_page_number }}&sort={{ sort }}" aria-label="Попередня">
-                            <span aria-hidden="true">&laquo;</span>
-                        </a>
-                    </li>
-                    {% else %}
-                    <li class="page-item disabled">
-                        <a class="page-link" href="#" aria-label="Попередня">
-                            <span aria-hidden="true">&laquo;</span>
-                        </a>
-                    </li>
-                    {% endif %}
-                    {{ cadets.page_range }}
-                    {% for page in cadets.paginator.page_range %}
-                    <li class="page-item{% if cadets.number == page %} active{% endif %}">
-                        <a class="page-link" href="?page={{ page }}&sort={{ sort }}">
-                            {{ page }}
-                        </a>
-                    </li>
-                    {% endfor %}
-                    {% if cadets.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ cadets.next_page_number }}&sort={{ sort }}" aria-label="Наступна">
-                            <span aria-hidden="true">&raquo;</span>
-                        </a>
-                    </li>
-                    {% else %}
-                    <li class="page-item disabled">
-                        <a class="page-link" href="#" aria-label="Наступна">
-                            <span aria-hidden="true">&raquo;</span>
-                        </a>
-                    </li>
-                    {% endif %}
-                </ul>
-                <span class="step-links">
-<span class="current">
-                    Сторінка {{ cadets.number }} з {{ cadets.paginator.num_pages }}
-                </span>
-            </nav>
+        {% include "paginator.html" with paginator=cadets %}
     {% endif %}
 {% else %}
     <h3>Курсанти відсутні</h3>

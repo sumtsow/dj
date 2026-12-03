@@ -23,7 +23,7 @@
                 </tr>
             </thead>
             <tbody>
-            {% for subject in subjects %}
+            {% for subject in subjects.object_list %}
                 <tr>
                     <td><a class="text-decoration-none text-reset" href="{% url 'subject' subject.id %}">{{ subject.title }}</a></td>
                     <td>{{ subject.term }}</td>
@@ -41,7 +41,9 @@
             {% endfor %}                
             </tbody>
         </table>
-
+        {% if subjects.paginator.num_pages > 1 %}
+            {% include "paginator.html" with paginator=subjects %}
+        {% endif %}
     </div>
 </div>
     {% else %}

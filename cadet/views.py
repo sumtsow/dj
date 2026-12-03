@@ -11,15 +11,22 @@ from .models import Group, Cadet, Subject, Lesson, Mark, Rank
 # from pprint import pprint
 
 def index(request):
-    gPageNum = request.GET.get('g')
-    if gPageNum is None:
-        gPageNum = 1
-    sPageNum = request.GET.get('s')
+    first = request.GET.get('f')
+    if first is None:
+        first = 'subjects'
+    if first == 'subjects':
+        sPageNum = request.GET.get('page')
+        gPageNum = request.GET.get('page2')
+    else:
+        gPageNum = request.GET.get('page')
+        sPageNum = request.GET.get('page2')
     if sPageNum is None:
         sPageNum = 1
+    if gPageNum is None:
+        gPageNum = 1
     grpPage = Paginator(Group.objects.all().order_by('title'), 10).page(gPageNum)
     subPage = Paginator(Subject.objects.all().order_by('term', 'title'), 10).page(sPageNum)
-    return render( request, 'groups/index.html', { 'groups': grpPage, 'subjects': subPage })
+    return render( request, 'groups/index.html', { 'groups': grpPage, 'subjects': subPage, 's': sPageNum, 'g': gPageNum })
 
 def group(request, group_id):
     sort = request.GET.get('sort')
@@ -52,7 +59,11 @@ def cadet(request, cadet_id):
     return render( request, 'cadets/cadet.html', { 'cadet': get_object_or_404(Cadet, pk=cadet_id) })
 
 def subjects(request):
-    return render( request, 'subjects/index.html', { 'subjects': Subject.objects.prefetch_related('groups').all() })
+    pageNum = request.GET.get('page')
+    if pageNum is None:
+        pageNum = 1
+    subjects = Paginator(Subject.objects.prefetch_related('groups').all().order_by('term', 'title'), 10).page(pageNum)
+    return render( request, 'subjects/index.html', { 'subjects': subjects })
 
 def subject(request, subject_id):
     return render( request, 'subjects/subject.html', { 'subject': Subject.objects.get(pk=subject_id), "lessons": Lesson.objects.filter(subject_id=subject_id) })
