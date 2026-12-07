@@ -39,7 +39,11 @@ def group(request, group_id):
     else:
         sort = '-' + sort
         order = '-'
-    return render( request, 'groups/group.html', {'group': get_object_or_404(Group, pk=group_id), 'cadets': cadets, 'sort': sort, 'order': order })
+    pageNum = request.GET.get('page')
+    if pageNum is None:
+        pageNum = 1
+    subjects = Paginator(Subject.objects.prefetch_related('groups').filter(groups__id=group_id).order_by('term', 'title'), 10).page(pageNum)
+    return render( request, 'groups/group.html', {'group': get_object_or_404(Group, pk=group_id), 'cadets': cadets, 'subjects': subjects, 'sort': sort, 'order': order })
 
 def cadets(request):
     pageNum = request.GET.get('page')

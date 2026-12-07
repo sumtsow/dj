@@ -16,7 +16,7 @@
             <thead>
                 <tr>
                     <th scope="col">
-                        <a class="text-decoration-none" href="{% url 'group' group.id %}?sort={{ order }}rank">
+                        <a class="text-decoration-none" href="{% url 'group' group.id %}?page={{ subjects.number }}&sort={{ order }}rank">
                             Військове звання
                         </a>
                     {% if sort == 'rank' %}
@@ -26,7 +26,7 @@
                     {% endif %}
                     </th>
                     <th scope="col">
-                        <a class="text-decoration-none" href="{% url 'group' group.id %}?sort={{ order }}lastname">
+                        <a class="text-decoration-none" href="{% url 'group' group.id %}?page={{ subjects.number }}&sort={{ order }}lastname">
                             Прізвище, ім'я
                         </a>
                     {% if sort == 'lastname' %}
@@ -36,7 +36,7 @@
                     {% endif %}
                     </th>
                     <th scope="col">
-                        <a class="text-decoration-none" href="{% url 'group' group.id %}?sort={{ order }}birthdate">
+                        <a class="text-decoration-none" href="{% url 'group' group.id %}?page={{ subjects.number }}&sort={{ order }}birthdate">
                             Дата народження
                         </a>
                         {% if sort == 'birthdate' %}
@@ -66,7 +66,7 @@
 </div>
 <div class="row">
     <div class="col">
-{% if group.subject_set %}
+{% if subjects %}
         <h3>Предмети</h3>
         <table class="table table-striped">
             <thead>
@@ -77,7 +77,7 @@
                 </tr>
             </thead>
             <tbody>
-            {% for subject in group.subject_set.all %}
+            {% for subject in subjects.object_list %}
                 <tr class="position-relative">
                     <td>
                         <a class="stretched-link text-decoration-none text-reset" href="{% url 'subject' subject.id %}">{{ subject.title }}</a>
@@ -88,6 +88,9 @@
             {% endfor %}                
             </tbody>
         </table>
+        {% if subjects.paginator.num_pages > 1 %}
+            {% include "paginator.html" with paginator=subjects f="subjects" %}
+        {% endif %}
 {% else %}
         <h3>Предмети відсутні</h3>
 {% endif %}
