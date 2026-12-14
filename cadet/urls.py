@@ -16,6 +16,8 @@ urlpatterns = [
 
     path('subject/<int:group_id>/<int:subject_id>/', views.subject_group, name='subject_group'),
 
+    path('subject-sql/<int:group_id>/<int:subject_id>/', views.subject_group_sql, name='subject_group_sql'),
+
     path('subject/', views.subjects, name='subjects'),
 
     path('api/', views.index_api, name='index_api'),

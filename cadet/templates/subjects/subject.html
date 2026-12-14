@@ -38,6 +38,18 @@
                         {% endif %}
                     </td>
                 </tr>
+                <tr>
+                    <th scope="col">Групи</th>
+                    <td>
+                        {% if subject.groups %}
+                            {% for group in subject.groups.all %}
+                                <a class="text-decoration-none" href="{% url 'subject_group_sql' group_id=group.id subject_id=subject.id %}">{{ group.title }}</a><br/>
+                            {% endfor %}
+                        {% else %}
+                        Групи відсутні
+                        {% endif %}
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>

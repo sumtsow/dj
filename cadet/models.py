@@ -33,6 +33,23 @@ class Subject(models.Model):
     def __str__(self):
         return self.title
 
+    def getJournal(self, group_id):
+        cadets = Cadet.objects.prefetch_related('rank').filter(group_id=group_id).order_by('lastname', 'firstname')
+        lessons = Lesson.objects.filter(subject_id=self.id)
+        marks = Mark.objects.filter(lesson_id__in=lessons, cadet_id__in=cadets)
+        rows = []
+        for cadet in cadets:
+            less = []
+            for lesson in lessons:
+                marx = []
+                for mark in marks:
+                    if mark.cadet_id == cadet.id and mark.lesson_id == lesson.id:
+                        marx.append( str(mark.value) )
+                less.append([ lesson.date.strftime("%d.%m.%y"), lesson.theme, lesson.type_of_act, ', '.join(marx) ])
+            res = [ cadet.lastname + ' ' + cadet.firstname, less ]
+            rows.append(res)
+        return rows
+
 class Lesson(models.Model):
 
     class Meta:

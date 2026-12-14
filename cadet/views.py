@@ -78,6 +78,10 @@ def subject_group(request, group_id, subject_id):
     marks = Mark.objects.filter(lesson_id__in=lessons, cadet_id__in=cadets)
     return render( request, 'subjects/subject_group.html', { 'subject': Subject.objects.get(pk=subject_id), 'cadets': cadets, 'lessons': lessons, 'marks': marks })
 
+def subject_group_sql(request, group_id, subject_id):
+    subject = Subject.objects.get(pk=subject_id)
+    return render( request, 'subjects/subject_group_sql.html', { 'journal': subject.getJournal(group_id) })
+
 #Rest Api routes
 def index_api(request):
     return render( request, 'api/index.html')

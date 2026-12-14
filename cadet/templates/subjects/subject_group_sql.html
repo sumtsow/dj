@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.title }}{% endblock %}
+
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'subjects' %}">Предмети</a>
+    </li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col">
+        <h1>
+            Предмет<br/>
+            {{ subject.title }}
+        </h1>
+        {{ journal }}
+        <h2>Оцінки</h2>
+
+    </div>
+</div>
+
+{% endblock %}
