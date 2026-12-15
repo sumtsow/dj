@@ -62,6 +62,23 @@ class Subject(models.Model):
         res = { 'lessons': less, 'marks': rows }
         return res
 
+    def getJournalSql(self, group_id):
+        res = Mark.objects.raw("""
+            SELECT l.id, l.date, l.theme, l.type_of_act, 
+                COALESCE(m.value, 0) AS mark,
+                COALESCE(CONCAT_WS(' ', r.title, c.lastname, c.firstname ), '') AS name,
+                COALESCE(g.title, '') AS \"group\" 
+                FROM lesson l 
+                LEFT JOIN subject s ON l.subject_id = s.id 
+                LEFT JOIN mark m ON m.lesson_id = l.id OR m IS NULL 
+                LEFT JOIN cadet c ON m.cadet_id = c.id 
+                LEFT JOIN \"group\" g ON c.group_id = g.id 
+                LEFT JOIN rank r ON c.rank_id = r.id 
+                WHERE (s.id='%s' AND g.id='%s' OR m IS NULL) 
+                ORDER BY c.lastname, c.firstname, l.number, l.date;
+        """, [self.id, group_id])
+        return res
+
 class Lesson(models.Model):
 
     class Meta:

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.title }}{% endblock %}
+
+{% block breadcrumbs %}
+    <li class="breadcrumb-item">
+        <a href="{% url 'subjects' %}">Предмети</a>
+    </li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col">
+        <h1>
+            Предмет<br/>
+            {{ subject.title }}
+        </h1>
+        <h2>Оцінки</h2>
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Заняття</th>
+{% for lesson in journal.lessons %}
+                    <th scope="col" class="align-top" title="{{ lesson.theme }}">
+                        {{ lesson.date }}<br/>{{ lesson.type }} №{{ forloop.counter }}
+                    </th>
+{% endfor %}
+                </tr>                
+            </thead>
+            <tbody>
+{% for mark in journal.marks %}
+                <tr>
+                    <td>{{ mark.cadet }}</td>
+{% for lesson in mark.lessons %}
+                    <td class="text-center">{{ lesson }}</td>
+{% endfor %}
+                </tr>
+{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
