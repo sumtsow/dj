@@ -38,17 +38,29 @@ class Subject(models.Model):
         lessons = Lesson.objects.filter(subject_id=self.id)
         marks = Mark.objects.filter(lesson_id__in=lessons, cadet_id__in=cadets)
         rows = []
+        less = []
         for cadet in cadets:
-            less = []
+            less_marks = []
             for lesson in lessons:
                 marx = []
                 for mark in marks:
                     if mark.cadet_id == cadet.id and mark.lesson_id == lesson.id:
                         marx.append( str(mark.value) )
-                less.append([ lesson.date.strftime("%d.%m.%y"), lesson.theme, lesson.type_of_act, ', '.join(marx) ])
-            res = [ cadet.lastname + ' ' + cadet.firstname, less ]
-            rows.append(res)
-        return rows
+                if len(rows) == 0:
+                    less.append({
+                        'date':  lesson.date.strftime("%d.%m.%y"),
+                        'theme': lesson.theme,
+                        'type':  lesson.get_type_of_act_display(),
+                        'value': ', '.join(marx)
+                    })
+                less_marks.append( ', '.join(marx) )
+            row = {
+                'cadet': cadet.rank.title + ' ' + cadet.lastname + ' ' + cadet.firstname,
+                'lessons': less_marks
+            }
+            rows.append(row)
+        res = { 'lessons': less, 'marks': rows }
+        return res
 
 class Lesson(models.Model):
 

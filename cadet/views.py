@@ -80,7 +80,7 @@ def subject_group(request, group_id, subject_id):
 
 def subject_group_sql(request, group_id, subject_id):
     subject = Subject.objects.get(pk=subject_id)
-    return render( request, 'subjects/subject_group_sql.html', { 'journal': subject.getJournal(group_id) })
+    return render( request, 'subjects/subject_group_sql.html', { 'subject': subject, 'journal': subject.getJournal(group_id) })
 
 #Rest Api routes
 def index_api(request):
