@@ -16,8 +16,31 @@
             {{ subject.title }}
         </h1>
         <h2>Оцінки</h2>
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">Заняття</th>
+{% for lesson in lessons %}
+                    <th scope="col" class="align-top" title="{{ lesson.theme }}">
+                        {{ lesson.date }}<br/>{{ lesson.type }} №{{ forloop.counter }}
+                    </th>
+{% endfor %}
+                </tr>                
+            </thead>
+            <tbody>
+{% for row in lessons %}
+                <tr>
+                    <td>{{ row.name }}</td>
+{% for cell in row %}
+                    <td class="text-center">{{ cell.mark }}</td>
+{% endfor %}
+                </tr>
+{% endfor %}
+            </tbody>
+        </table>
+{% for lesson in lessons %}
         <p>{{ lessons }}</p>
-
+{% endfor %}
     </div>
 </div>
 {% endblock %}
