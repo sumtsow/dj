@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load custom_filters %}
 
 {% block title %}{{ subject.title }}{% endblock %}
 
@@ -20,29 +21,28 @@
             <thead>
                 <tr>
                     <th scope="col">Заняття</th>
-{% for lesson in lessons %}
-    {% if lesson.is_first %}
+{% for lesson in journal %}
+{% if forloop.counter <= count %}
                     <th scope="col" class="align-top" title="{{ lesson.theme }}">
-                        {{ lesson.date }}<br/>{{ lesson.type }} №{{ lesson.number }}
+                        {{ lesson.date|date:"d.m.y" }}<br/>{{ lesson.type_of_act }} №{{ forloop.counter }}
                     </th>
-    {% endif %}
-{% endfor %}
-                </tr>                
-            </thead>
-            <tbody>
-{% for row in lessons %}
-                <tr>
-                    <td>{{ row.name }}</td>
-{% for cell in row %}
-                    <td class="text-center">{{ cell.mark }}</td>
+{% endif %}
 {% endfor %}
                 </tr>
+            </thead>
+            <tbody>
+{% for lesson in journal %}
+{% if forloop.counter|modulo:count == 1 %}
+                <tr>
+                    <td>{{ lesson.name }}</td>
+{% endif %}
+                    <td class="text-center">{{ lesson.mark }}</td>
+{% if forloop.counter|modulo:count == 0 %}
+                </tr>
+{% endif %}
 {% endfor %}
             </tbody>
         </table>
-{% for lesson in lessons %}
-        <p>{{ lessons }}</p>
-{% endfor %}
     </div>
 </div>
 {% endblock %}

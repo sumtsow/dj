@@ -48,7 +48,7 @@ class Subject(models.Model):
                         marx.append( str(mark.value) )
                 if len(rows) == 0:
                     less.append({
-                        'date':  lesson.date.strftime("%d.%m.%y"),
+                        'date':  lesson.date,
                         'theme': lesson.theme,
                         'type':  lesson.get_type_of_act_display(),
                         'value': ', '.join(marx)
@@ -72,16 +72,15 @@ class Subject(models.Model):
     def getJournalSql(self, group_id):
         with connection.cursor() as cursor:
             cursor.execute("""
-            SELECT l.id, l.date, l.theme, l.type_of_act, l.number, m.value AS mark, g.title AS "group",
-                CONCAT_WS(' ', r.title, c.lastname, c.firstname ) AS name, 
-                ROW_NUMBER() OVER (PARTITION BY l.id ORDER BY l.number) = 1 AS is_first
-                FROM lesson l 
-                LEFT JOIN subject s ON l.subject_id = s.id 
-                LEFT JOIN mark m ON m.lesson_id = l.id OR m.lesson_id IS NULL 
-                LEFT JOIN cadet c ON m.cadet_id = c.id OR m.cadet_id IS NULL 
-                LEFT JOIN "group" g ON c.group_id = g.id 
-                LEFT JOIN rank r ON c.rank_id = r.id
-                WHERE s.id='%s' AND g.id='%s' OR m.lesson_id IS NULL
+            SELECT CONCAT_WS(' ', r.title, c.lastname, c.firstname ) AS name, 
+                l.id AS lid, l.date, l.type_of_act, l.theme, l.number,
+                array_to_string(array_agg(DISTINCT m.value::text), ',') AS mark
+                FROM cadet c
+                INNER JOIN lesson l ON l.subject_id = %s
+                LEFT JOIN mark m ON m.lesson_id = l.id AND m.cadet_id = c.id
+                INNER JOIN rank r ON c.rank_id = r.id
+                WHERE c.group_id = %s
+                GROUP BY r.title, c.lastname, c.firstname, l.id
                 ORDER BY c.lastname, c.firstname, l.number, l.date;
             """, [self.id, group_id])
             res = self.dictfetchall(cursor)

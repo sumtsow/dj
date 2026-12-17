@@ -22,7 +22,7 @@
                     <th scope="col">Заняття</th>
 {% for lesson in journal.lessons %}
                     <th scope="col" class="align-top" title="{{ lesson.theme }}">
-                        {{ lesson.date }}<br/>{{ lesson.type }} №{{ forloop.counter }}
+                        {{ lesson.date|date:"d.m.y" }}<br/>{{ lesson.type }} №{{ forloop.counter }}
                     </th>
 {% endfor %}
                 </tr>                

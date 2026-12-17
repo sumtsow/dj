@@ -3,6 +3,7 @@ from django.http import JsonResponse
 from django.core.paginator import Paginator
 from django.core.serializers import serialize
 from cadet.functions import getJSObjectsFromQSet
+from django import template
 
 from .models import Group, Cadet, Subject, Lesson, Mark, Rank
 
@@ -84,7 +85,9 @@ def subject_group_ps(request, group_id, subject_id):
 
 def subject_group_sql(request, group_id, subject_id):
     subject = Subject.objects.get(pk=subject_id)
-    return render( request, 'subjects/subject_group_sql.html', { 'subject': subject, 'lessons': subject.getJournalSql(group_id) })
+    journal = subject.getJournalSql(group_id)
+    count = Lesson.objects.filter(subject_id=subject_id).count()
+    return render( request, 'subjects/subject_group_sql.html', { 'subject': subject, 'journal': journal, 'count': count })
 
 #Rest Api routes
 def index_api(request):
