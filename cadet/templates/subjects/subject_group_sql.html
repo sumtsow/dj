@@ -21,9 +21,11 @@
                 <tr>
                     <th scope="col">Заняття</th>
 {% for lesson in lessons %}
+    {% if lesson.is_first %}
                     <th scope="col" class="align-top" title="{{ lesson.theme }}">
-                        {{ lesson.date }}<br/>{{ lesson.type }} №{{ forloop.counter }}
+                        {{ lesson.date }}<br/>{{ lesson.type }} №{{ lesson.number }}
                     </th>
+    {% endif %}
 {% endfor %}
                 </tr>                
             </thead>

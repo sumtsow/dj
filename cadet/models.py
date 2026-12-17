@@ -63,7 +63,7 @@ class Subject(models.Model):
         return res
 
     def dictfetchall(self, cursor):
-        columns = [col[0] for col in cursor.description]
+        columns = [col[0] for col in cursor.description or []]
         return [
             dict(zip(columns, row))
             for row in cursor.fetchall()
@@ -72,19 +72,20 @@ class Subject(models.Model):
     def getJournalSql(self, group_id):
         with connection.cursor() as cursor:
             cursor.execute("""
-            SELECT l.id, l.date, l.theme, l.type_of_act AS type, m.value AS mark,
-                CONCAT_WS(' ', r.title, c.lastname, c.firstname ) AS name,
-                g.title AS "group"
-                FROM subject s
-                RIGHT JOIN lesson l ON l.subject_id = s.id
-                LEFT JOIN mark m ON m.lesson_id = l.id
-                LEFT JOIN cadet c ON m.cadet_id = c.id
-                LEFT JOIN "group" g ON c.group_id = g.id
+            SELECT l.id, l.date, l.theme, l.type_of_act, l.number, m.value AS mark, g.title AS "group",
+                CONCAT_WS(' ', r.title, c.lastname, c.firstname ) AS name, 
+                ROW_NUMBER() OVER (PARTITION BY l.id ORDER BY l.number) = 1 AS is_first
+                FROM lesson l 
+                LEFT JOIN subject s ON l.subject_id = s.id 
+                LEFT JOIN mark m ON m.lesson_id = l.id OR m.lesson_id IS NULL 
+                LEFT JOIN cadet c ON m.cadet_id = c.id OR m.cadet_id IS NULL 
+                LEFT JOIN "group" g ON c.group_id = g.id 
                 LEFT JOIN rank r ON c.rank_id = r.id
                 WHERE s.id='%s' AND g.id='%s' OR m.lesson_id IS NULL
                 ORDER BY c.lastname, c.firstname, l.number, l.date;
             """, [self.id, group_id])
-        return self.dictfetchall(cursor)
+            res = self.dictfetchall(cursor)
+        return res
 
 class Lesson(models.Model):
 
