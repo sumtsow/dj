@@ -87,7 +87,8 @@ def subject_group_sql(request, group_id, subject_id):
     subject = Subject.objects.get(pk=subject_id)
     journal = subject.getJournalSql(group_id)
     count = Lesson.objects.filter(subject_id=subject_id).count()
-    return render( request, 'subjects/subject_group_sql.html', { 'subject': subject, 'journal': journal, 'count': count })
+    choises = Lesson.TYPE_OF_ACT_CHOICES
+    return render( request, 'subjects/subject_group_sql.html', { 'subject': subject, 'journal': journal, 'count': count, 'choises': choises })
 
 #Rest Api routes
 def index_api(request):

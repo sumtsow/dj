@@ -24,7 +24,7 @@
 {% for lesson in journal %}
 {% if forloop.counter <= count %}
                     <th scope="col" class="align-top" title="{{ lesson.theme }}">
-                        {{ lesson.date|date:"d.m.y" }}<br/>{{ lesson.type_of_act }} №{{ forloop.counter }}
+                        {{ lesson.date|date:"d.m.y" }}<br/>{{ choises|getItem:lesson.type }} №{{ forloop.counter }}
                     </th>
 {% endif %}
 {% endfor %}

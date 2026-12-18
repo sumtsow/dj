@@ -73,8 +73,8 @@ class Subject(models.Model):
         with connection.cursor() as cursor:
             cursor.execute("""
             SELECT CONCAT_WS(' ', r.title, c.lastname, c.firstname ) AS name, 
-                l.id AS lid, l.date, l.type_of_act, l.theme, l.number,
-                array_to_string(array_agg(DISTINCT m.value::text), ',') AS mark
+                l.id AS lid, l.date, l.type_of_act AS type, l.theme, l.number,
+                array_to_string(array_agg(DISTINCT m.value::text), ', ') AS mark
                 FROM cadet c
                 INNER JOIN lesson l ON l.subject_id = %s
                 LEFT JOIN mark m ON m.lesson_id = l.id AND m.cadet_id = c.id
