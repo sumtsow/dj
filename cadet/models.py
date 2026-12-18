@@ -73,14 +73,14 @@ class Subject(models.Model):
         with connection.cursor() as cursor:
             cursor.execute("""
             SELECT CONCAT_WS(' ', r.title, c.lastname, c.firstname ) AS name, 
-                l.id AS lid, l.date, l.type_of_act AS type, l.theme, l.number,
+                l.id AS lid, c.id AS cid, l.date, l.type_of_act AS type, l.theme, l.number,
                 array_to_string(array_agg(DISTINCT m.value::text), ', ') AS mark
                 FROM cadet c
                 INNER JOIN lesson l ON l.subject_id = %s
                 LEFT JOIN mark m ON m.lesson_id = l.id AND m.cadet_id = c.id
                 INNER JOIN rank r ON c.rank_id = r.id
                 WHERE c.group_id = %s
-                GROUP BY r.title, c.lastname, c.firstname, l.id
+                GROUP BY r.title, c.lastname, c.firstname, l.id, c.id
                 ORDER BY c.lastname, c.firstname, l.number, l.date;
             """, [self.id, group_id])
             res = self.dictfetchall(cursor)

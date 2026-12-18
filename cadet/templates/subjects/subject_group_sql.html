@@ -21,10 +21,11 @@
             <thead>
                 <tr>
                     <th scope="col">Заняття</th>
+{% with count=journal|count_by_cid:journal.0.cid %}
 {% for lesson in journal %}
 {% if forloop.counter <= count %}
                     <th scope="col" class="align-top" title="{{ lesson.theme }}">
-                        {{ lesson.date|date:"d.m.y" }}<br/>{{ choises|getItem:lesson.type }} №{{ forloop.counter }}
+                        {{ lesson.date|date:'d.m.y' }}<br/>{{ choises|getItem:lesson.type }} №{{ forloop.counter }}
                     </th>
 {% endif %}
 {% endfor %}
@@ -43,6 +44,7 @@
 {% endfor %}
             </tbody>
         </table>
+{% endwith %}
     </div>
 </div>
 {% endblock %}

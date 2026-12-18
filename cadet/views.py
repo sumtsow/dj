@@ -71,13 +71,12 @@ def subjects(request):
     return render( request, 'subjects/index.html', { 'subjects': subjects })
 
 def subject(request, subject_id):
-    return render( request, 'subjects/subject.html', { 'subject': Subject.objects.get(pk=subject_id), "lessons": Lesson.objects.filter(subject_id=subject_id) })
+    return render( request, 'subjects/subject.html', { 'subject': Subject.objects.get(pk=subject_id), 'lessons': Lesson.objects.filter(subject_id=subject_id) })
 
 def subject_group(request, group_id, subject_id):
     cadets = Cadet.objects.prefetch_related('rank').filter(group_id=group_id).order_by('lastname', 'firstname')
     lessons = Lesson.objects.filter(subject_id=subject_id)
-    marks = Mark.objects.filter(lesson_id__in=lessons, cadet_id__in=cadets)
-    return render( request, 'subjects/subject_group.html', { 'subject': Subject.objects.get(pk=subject_id), 'cadets': cadets, 'lessons': lessons, 'marks': marks })
+    return render( request, 'subjects/subject_group.html', { 'subject': Subject.objects.get(pk=subject_id), 'cadets': cadets, 'lessons': lessons, 'marks': Mark.objects.filter(lesson_id__in=lessons, cadet_id__in=cadets) })
 
 def subject_group_ps(request, group_id, subject_id):
     subject = Subject.objects.get(pk=subject_id)
@@ -85,10 +84,7 @@ def subject_group_ps(request, group_id, subject_id):
 
 def subject_group_sql(request, group_id, subject_id):
     subject = Subject.objects.get(pk=subject_id)
-    journal = subject.getJournalSql(group_id)
-    count = Lesson.objects.filter(subject_id=subject_id).count()
-    choises = Lesson.TYPE_OF_ACT_CHOICES
-    return render( request, 'subjects/subject_group_sql.html', { 'subject': subject, 'journal': journal, 'count': count, 'choises': choises })
+    return render( request, 'subjects/subject_group_sql.html', { 'subject': subject, 'journal': subject.getJournalSql(group_id), 'choises': Lesson.TYPE_OF_ACT_CHOICES })
 
 #Rest Api routes
 def index_api(request):
